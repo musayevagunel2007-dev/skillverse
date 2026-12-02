@@ -115,7 +115,8 @@ ROLES_DATA = {
         },
         "resources": [
             {"title": "TryHackMe Learning Paths", "url": "https://tryhackme.com/"},
-            {"title": "Cybrary Security Courses", "url": "https://www.cybrary.it/"}
+            {"title": "Cybrary Security Courses", "url": "https://www.cybrary.it/"},
+            {"title": "Roadmap cybersecurity", "url": "https://roadmap.sh/cyber-security"}
         ],
         "interview_tips": [
             "OSI modeli və TCP/IP protokolları haqqında detallı suallara hazırlaş.",
@@ -213,6 +214,28 @@ ROLES_DATA = {
     }
 }
 
+ROADMAP_SLUGS = {
+    "backend": "backend",
+    "frontend": "frontend",
+    "fullstack": "full-stack",
+    "data_analyst": "ai-data-scientist",
+    "cybersecurity": "cyber-security",
+    "ai_ml": "ai-data-scientist",
+    "devops": "devops",
+    "mobile": "android",
+    "embedded": "backend"
+}
+
+for role_key, slug in ROADMAP_SLUGS.items():
+    if role_key in ROLES_DATA:
+        url = f"https://roadmap.sh/{slug}"
+        existing_urls = [item["url"] for item in ROLES_DATA[role_key]["resources"]]
+        if url not in existing_urls:
+            ROLES_DATA[role_key]["resources"].append({
+                "title": f"Roadmap ({ROLES_DATA[role_key]['title']})",
+                "url": url
+            })
+
 @app.route('/')
 def index():
     return render_template('index.html', roles=ROLES_DATA)
@@ -288,6 +311,9 @@ def generate_cv():
             "experience": experience
         }
     })
+@app.route('/planner')
+def planner():
+    return render_template('planner.html')
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)

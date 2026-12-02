@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillVerse — Avtomatik Öyrənmə Planlayıcısı</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
+    .container { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      background: var(--card);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    select, input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--accent); color: #06202e; }
+    .btn-warn { background: var(--warn); color: #1f1300; }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; font-size: 0.9rem; color: var(--muted); }
+    .badge { background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
+    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .day-title { font-weight: 700; color: var(--accent); }
+    .day-date { font-size: 0.85rem; color: var(--muted); }
+    .task { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px; border-radius: 8px; background: var(--card-2); margin-bottom: 8px; }
+    .task:last-child { margin-bottom: 0; }
+    .task-left { display: flex; align-items: center; gap: 10px; }
+    .task input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-2); cursor: pointer; }
+    .task-title.done { text-decoration: line-through; color: var(--muted); }
+    .task-meta { font-size: 0.8rem; color: var(--muted); }
+    .pill { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: #172554; color: #93c5fd; margin-right: 6px; }
+    .moved-tag { background: #451a03; color: #fcd34d; font-size: 0.75rem; padding: 2px 7px; border-radius: 6px; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Avtomatik Öyrənmə Planlayıcısı</h1>
+    <p class="subtitle">Sahəni seç, planı avtomatik yarat, bitirdiklərinə quş qoy — qalan tapşırıqları növbəti günə sürüşdür.</p>
+
+    <div class="controls">
+      <div>
+        <label for="roleSelect">Sahə / İstiqamət</label>
+        <select id="roleSelect">
+          <option value="backend">Backend Developer</option>
+          <option value="frontend">Frontend Developer</option>
+          <option value="fullstack">Full Stack Developer</option>
+          <option value="cybersecurity">Kibertəhlükəsizlik</option>
+          <option value="data_analyst">Data Analyst / Scientist</option>
+          <option value="ai_ml">AI / ML Mühəndisi</option>
+          <option value="devops">DevOps / Bulud</option>
+        </select>
+      </div>
+      <div>
+        <label for="hoursInput">Gündəlik vaxt (saat)</label>
+        <input id="hoursInput" type="number" min="0.5" max="8" step="0.5" value="1.5" />
+      </div>
+      <div>
+        <label for="daysInput">Plan müddəti (gün)</label>
+        <input id="daysInput" type="number" min="3" max="30" step="1" value="7" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="generateNewPlan()">Yeni Avtomatik Plan Yarat</button>
+      <button class="btn-warn" onclick="rolloverIncomplete()">Yerinə Yetirilməyənləri Növbəti Günə Keçir</button>
+      <button class="btn-ghost" onclick="clearDoneTasks()">Tamamlananları Təmizlə</button>
+    </div>
+
+    <div class="stats" id="statsBar"></div>
+    <div id="planContainer"></div>
+  </div>
+
+  <script>
+    const ROLE_TEMPLATES = {
+      backend: [
+        { tool: "Python", task: "Əsas sintaksis, funksiyalar və fayl/JSON əməliyyatları" },
+        { tool: "SQL", task: "SELECT, JOIN, GROUP BY və indeks məntiqi tapşırıqları" },
+        { tool: "Flask", task: "Marşrutlar, JSON API və form/sorğu emalı" },
+        { tool: "Git & GitHub", task: "Commit, branch və layihəni repoya yükləmə" },
+        { tool: "Docker", task: "Dockerfile yazmaq və konteyneri işə salmaq" },
+        { tool: "Mini Layihə", task: "CRUD əməliyyatlı REST API modulu qurmaq" }
+      ],
+      frontend: [
+        { tool: "HTML5 & CSS3", task: "Flexbox, Grid və responsiv səhifə strukturu" },
+        { tool: "JavaScript", task: "DOM manipulyasiyası, array metodları və fetch/async" },
+        { tool: "React", task: "Komponentlər, props, useState və useEffect" },
+        { tool: "Git & GitHub", task: "Versiya nəzarəti və kodun paylaşılması" },
+        { tool: "UI Praktika", task: "Dashboard və form validasiyası hazırlamaq" }
+      ],
+      fullstack: [
+        { tool: "Frontend", task: "İnteraktiv interfeys və komponent quruluşu" },
+        { tool: "Python & Flask", task: "Backend API endpoint-lərinin yaradılması" },
+        { tool: "Verilənlər Bazası", task: "Cədvəl əlaqələri və sorğuların yazılması" },
+        { tool: "İnteqrasiya", task: "Frontend ilə Backend-in API üzərindən birləşdirilməsi" },
+        { tool: "Docker & Git", task: "Layihənin qablaşdırılması və GitHub-a göndərilməsi" }
+      ],
+      cybersecurity: [
+        { tool: "Networking", task: "OSI modeli, TCP/IP, DNS, HTTP/HTTPS və portlar" },
+        { tool: "Linux", task: "Terminal əmrləri, icazələr (chmod), proseslər və şəbəkə alətləri" },
+        { tool: "Python", task: "Socket və avtomatlaşdırma skriptlərinin yazılması" },
+        { tool: "Web Təhlükəsizlik", task: "OWASP Top 10 (SQLi, XSS, Auth) analiz və praktika" },
+        { tool: "Lab / CTF", task: "Praktiki ssenari üzərində zəiflik tapma və hesabat" }
+      ],
+      data_analyst: [
+        { tool: "Python (Pandas)", task: "Məlumatların təmizlənməsi, missing value və groupby" },
+        { tool: "SQL", task: "Analitik sorğular, aqreqasiya və alt-sorğular" },
+        { tool: "Vizuallaşdırma", task: "Qrafiklər və dashboard məntiqinin qurulması" },
+        { tool: "Statistika", task: "Orta, median, paylanma və korrelyasiya təhlili" },
+        { tool: "Keys Layihə", task: "Real dataset üzərində hesabat hazırlamaq" }
+      ],
+      ai_ml: [
+        { tool: "Python & NumPy", task: "Vektor/matris əməliyyatları və riyazi baza" },
+        { tool: "Pandas", task: "Dataset hazırlığı və feature engineering" },
+        { tool: "Machine Learning", task: "Train/test bölünməsi, reqressiya/təsnifat və metrikalar" },
+        { tool: "PyTorch / DL", task: "Neyron şəbəkənin əsas qatları və öyrədilməsi" },
+        { tool: "Eksperiment", task: "Model nəticələrinin müqayisəsi və yaxşılaşdırılması" }
+      ],
+      devops: [
+        { tool: "Linux & Bash", task: "Sistem idarəetməsi, loglar və bash skriptlər" },
+        { tool: "Git & CI/CD", task: "Avtomatik test və build axınının qurulması" },
+        { tool: "Docker", task: "Image optimallaşdırılması və multi-container iş" },
+        { tool: "Kubernetes", task: "Pod, Deployment və Service əsasları" },
+        { tool: "Monitorinq", task: "Servis sağlamlığı və log izləmə" }
+      ]
+    };
+
+    const STORAGE_KEY = "skillverse_auto_planner_v1";
+    let state = loadState();
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      return buildPlan("backend", 1.5, 7);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toLocaleDateString("az-AZ", { weekday: "short", day: "2-digit", month: "short" });
+    }
+
+    function makeId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function buildPlan(role, hoursPerDay, totalDays) {
+      const templates = ROLE_TEMPLATES[role] || ROLE_TEMPLATES.backend;
+      const days = [];
+
+      for (let i = 0; i < totalDays; i++) {
+        const tpl1 = templates[i % templates.length];
+        const tpl2 = templates[(i + 1) % templates.length];
+        const h1 = Number((hoursPerDay * 0.6).toFixed(1)) || 0.5;
+        const h2 = Number(Math.max(0.5, hoursPerDay - h1).toFixed(1));
+
+        const tasks = [
+          { id: makeId(), tool: tpl1.tool, title: tpl1.task, hours: h1, done: false, movedCount: 0 }
+        ];
+
+        if (hoursPerDay >= 1.5) {
+          tasks.push({
+            id: makeId(),
+            tool: tpl2.tool,
+            title: `${tpl2.task} (əlavə məşq)`,
+            hours: h2,
+            done: false,
+            movedCount: 0
+          });
+        }
+
+        days.push({ dayIndex: i, label: `Gün ${i + 1}`, dateText: formatDate(i), tasks });
+      }
+
+      return { role, hoursPerDay, totalDays, days };
+    }
+
+    function generateNewPlan() {
+      const role = document.getElementById("roleSelect").value;
+      const hours = parseFloat(document.getElementById("hoursInput").value) || 1.5;
+      const daysCount = parseInt(document.getElementById("daysInput").value, 10) || 7;
+      state = buildPlan(role, hours, daysCount);
+      saveState();
+      render();
+    }
+
+    function toggleTask(dayIdx, taskId) {
+      const task = state.days[dayIdx].tasks.find(t => t.id === taskId);
+      if (task) {
+        task.done = !task.done;
+        saveState();
+        render();
+      }
+    }
+
+    function rolloverIncomplete() {
+      for (let i = 0; i < state.days.length - 1; i++) {
+        const currentDay = state.days[i];
+        const nextDay = state.days[i + 1];
+        const remaining = [];
+        for (const t of currentDay.tasks) {
+          if (!t.done) {
+            nextDay.tasks.unshift({ ...t, movedCount: (t.movedCount || 0) + 1 });
+          } else {
+            remaining.push(t);
+          }
+        }
+        currentDay.tasks = remaining;
+      }
+      saveState();
+      render();
+    }
+
+    function clearDoneTasks() {
+      state.days.forEach(d => {
+        d.tasks = d.tasks.filter(t => !t.done);
+      });
+      saveState();
+      render();
+    }
+
+    function render() {
+      document.getElementById("roleSelect").value = state.role;
+      document.getElementById("hoursInput").value = state.hoursPerDay;
+      document.getElementById("daysInput").value = state.totalDays;
+
+      let totalTasks = 0, doneTasks = 0, totalHours = 0;
+      state.days.forEach(d => {
+        d.tasks.forEach(t => {
+          totalTasks++;
+          totalHours += t.hours;
+          if (t.done) doneTasks++;
+        });
+      });
+
+      document.getElementById("statsBar").innerHTML = `
+        <span class="badge">Ümumi tapşırıq: <strong>${totalTasks}</strong></span>
+        <span class="badge">Tamamlanan (✓): <strong>${doneTasks}</strong></span>
+        <span class="badge">Planlaşdırılan vaxt: <strong>${totalHours.toFixed(1)} saat</strong></span>
+      `;
+
+      const container = document.getElementById("planContainer");
+      container.innerHTML = "";
+
+      state.days.forEach((day, dIdx) => {
+        const card = document.createElement("div");
+        card.className = "day-card";
+
+        const tasksHtml = day.tasks.length
+          ? day.tasks.map(t => `
+              <div class="task">
+                <div class="task-left">
+                  <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${dIdx}, '${t.id}')" />
+                  <div>
+                    <div class="task-title ${t.done ? "done" : ""}">${t.title}</div>
+                    <div class="task-meta">
+                      <span class="pill">${t.tool}</span>
+                      <span>${t.hours} saat</span>
+                      ${t.movedCount > 0 ? `<span class="moved-tag">${t.movedCount} dəfə keçirilib</span>` : ""}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join("")
+          : `<div class="task-meta">Bu gün üçün aktiv tapşırıq yoxdur.</div>`;
+
+        card.innerHTML = `
+          <div class="day-header">
+            <span class="day-title">${day.label}</span>
+            <span class="day-date">${day.dateText}</span>
+          </div>
+          ${tasksHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

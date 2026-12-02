@@ -1,636 +1,1418 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SkillVerse Career Matcher & Resume Builder</title>
-    <!-- Tailwind CSS (CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome İkonlar -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            background-color: #f8fafc;
-            color: #1e293b;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .card-bg {
-            background-color: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
-        }
-        .role-card {
-            background-color: #f1f5f9;
-            border: 1px solid #cbd5e1;
-        }
-        .role-card:hover {
-            border-color: #3b82f6;
-            background-color: #eff6ff;
-        }
-        .selected-card {
-            border-color: #3b82f6 !important;
-            background-color: #eff6ff !important;
-            box-shadow: 0 0 0 2px #93c5fd;
-        }
-        .progress-ring-circle {
-            transition: stroke-dashoffset 0.5s ease-in-out, stroke 0.5s ease-in-out;
-            transform: rotate(-90deg);
-            transform-origin: 50% 50%;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillVerse — IT Career &amp; Study Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #fdfbf7;
+      --surface: #ffffff;
+      --ink: #120f1d;
+      --amber-main: #f59e0b;
+      --amber-bright: #fbbf24;
+    }
 
-        /* Modern Rəngli CV Çap Stili */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #cv-modal-content, #cv-modal-content * {
-                visibility: visible;
-            }
-            #cv-modal-content {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                border: none !important;
-                box-shadow: none !important;
-                padding: 0 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
-    </style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+    }
+
+    h1, h2, h3, .display-font {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .studio-header-bg {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.22), transparent 55%),
+        radial-gradient(circle at 85% 75%, rgba(124, 58, 237, 0.24), transparent 50%),
+        linear-gradient(160deg, #0d091a 0%, #170f2e 55%, #0b0816 100%);
+    }
+
+    .bento-panel {
+      background: var(--surface);
+      border: 1.5px solid #efe9da;
+      border-radius: 22px;
+      box-shadow: 0 14px 32px -16px rgba(18, 15, 29, 0.1);
+    }
+
+    .role-option-tile {
+      background: #ffffff;
+      border: 1.5px solid #ece5d5;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .role-option-tile:hover {
+      border-color: var(--amber-main);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(245, 158, 11, 0.14);
+    }
+
+    .selected-card {
+      background: #140e29 !important;
+      border-color: #fbbf24 !important;
+      color: #ffffff !important;
+      box-shadow: 0 12px 24px rgba(251, 191, 36, 0.22) !important;
+    }
+
+    .selected-card .tile-icon {
+      background: #fbbf24 !important;
+      color: #120f1d !important;
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #120f1d;
+      font-weight: 800;
+      border-radius: 12px;
+      box-shadow: 0 10px 22px -8px rgba(245, 158, 11, 0.65);
+      transition: transform 0.14s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-amber:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-plum {
+      background-color: #170f2e;
+      color: #fbbf24;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      transition: background-color 0.15s ease, transform 0.14s ease;
+      cursor: pointer;
+    }
+
+    .btn-plum:hover {
+      background-color: #241847;
+      transform: translateY(-1px);
+    }
+
+    @keyframes pulseDrift {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .drift-pill {
+      animation: pulseDrift 3.2s ease-in-out infinite;
+    }
+
+    @keyframes tickerSlide {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerSlide 26s linear infinite;
+    }
+
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.5s ease-in-out, stroke 0.5s ease-in-out;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Full Planner Expanded Mode */
+    .full-planner-active #analyzer-grid {
+      display: block;
+    }
+    .full-planner-active #left-selector-col {
+      display: none;
+    }
+    .full-planner-active #right-results-col {
+      width: 100%;
+    }
+    .full-planner-active #embedded-plan-list {
+      max-height: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .full-planner-active #embedded-plan-list > .space-y-3 {
+      margin-top: 0;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #cv-modal-content, #cv-modal-content * { visibility: visible; }
+      #cv-modal-content {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
-<body class="p-4 md:p-8">
+<body class="min-h-screen flex flex-col">
 
-    <div class="max-w-7xl mx-auto space-y-8">
-        
-        <!-- Header və Əsas Naviqasiya Düymələri -->
-        <header class="text-center bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <h1 class="text-3xl md:text-4xl font-bold text-slate-800 flex items-center justify-center gap-3">
-                <i class="fa-solid fa-compass text-blue-600"></i>
-                SkillVerse Career Matcher
-            </h1>
-            <p class="text-slate-500 mt-2 text-sm md:text-base">
-                Hədəflədiyin İT sahəsini seç, bildiyin alətləri qeyd et, uyğunluq dərəcəni öyrən və peşəkar CV hazırla!
-            </p>
-            
-            <!-- Bölmə Keçid Düymələri -->
-            <div class="flex justify-center gap-4 mt-6">
-                <button 
-                    onclick="switchTab('matcher')" 
-                    id="tab-matcher" 
-                    class="px-6 py-3 rounded-xl font-semibold bg-blue-600 text-white shadow-sm flex items-center gap-2 transition cursor-pointer"
-                >
-                    <i class="fa-solid fa-chart-simple"></i>
-                    1. Karyera Analizi
-                </button>
-                <button 
-                    onclick="switchTab('cv-builder')" 
-                    id="tab-cv" 
-                    class="px-6 py-3 rounded-xl font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 flex items-center gap-2 transition cursor-pointer"
-                >
-                    <i class="fa-solid fa-file-pdf text-red-500"></i>
-                    2. Avtomatik CV Hazırla
-                </button>
-            </div>
-        </header>
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-amber-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-7">
+        <button type="button" onclick="exitFullPlanner(); goToSection('top')" class="flex items-center gap-2.5 cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-base flex items-center justify-center shadow-sm">
+            <i class="fa-solid fa-compass"></i>
+          </span>
+          <span class="text-xl font-extrabold text-slate-950 tracking-tight">Skill<span class="text-amber-600">Verse</span></span>
+        </button>
 
-        <!-- BÖLMƏ 1: Karyera Analizi -->
-        <div id="section-matcher" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            <!-- Sol Panel: Seçimlər -->
-            <div class="lg:col-span-6 space-y-6">
-                
-                <!-- 1. Hədəf Peşə -->
-                <div class="card-bg p-6 rounded-2xl">
-                    <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                        <span class="text-red-500">🎯</span>
-                        1. Hədəf Peşə İstiqamətini Seç
-                    </h2>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="roles-grid">
-                        <div onclick="selectRole('backend', this)" class="role-card p-3 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-server text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">Backend Dev</div>
-                        </div>
-                        <div onclick="selectRole('frontend', this)" class="role-card p-3 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-code text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">Frontend Dev</div>
-                        </div>
-                        <div onclick="selectRole('fullstack', this)" class="role-card p-3 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-layer-group text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">Full Stack Dev</div>
-                        </div>
-                        <div onclick="selectRole('data_analyst', this)" class="role-card p-3 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-chart-pie text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">Data Analyst</div>
-                        </div>
-                        <div onclick="selectRole('cybersecurity', this)" class="role-card p-3 rounded-xl cursor-pointer transition selected-card">
-                            <i class="fa-solid fa-shield-halved text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">Kibertəhlükəsizlik</div>
-                        </div>
-                        <div onclick="selectRole('ai_ml', this)" class="role-card p-3 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-brain text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">Süni İntellekt / ML</div>
-                        </div>
-                        <div onclick="selectRole('devops', this)" class="role-card p-3 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-cloud text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">DevOps / Cloud</div>
-                        </div>
-                        <div onclick="selectRole('mobile', this)" class="role-card p-3 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-mobile-screen text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">Mobil Tətbiq</div>
-                        </div>
-                        <div onclick="selectRole('embedded', this)" class="role-card p-3 rounded-xl cursor-pointer transition">
-                            <i class="fa-solid fa-microchip text-blue-600 text-xl mb-1"></i>
-                            <div class="font-medium text-sm text-slate-800">Embedded Sys.</div>
-                        </div>
-                    </div>
-                </div>
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <button type="button" onclick="exitFullPlanner(); goToSection('analyzer-section')" class="hover:text-amber-700 cursor-pointer">Field Analysis</button>
+          <button type="button" onclick="exitFullPlanner(); goToSection('plan-section')" class="hover:text-amber-700 cursor-pointer">Study Plan</button>
+          <button type="button" onclick="goToSection('cv-section')" class="hover:text-amber-700 cursor-pointer">CV Builder</button>
+          <button type="button" onclick="openFullPlanner()" class="hover:text-amber-700 cursor-pointer font-semibold text-amber-800">Full Planner</button>
+        </nav>
+      </div>
 
-                <!-- 2. Bildiyin Alətlər -->
-                <div class="card-bg p-6 rounded-2xl">
-                    <h2 class="text-lg font-semibold text-slate-800 mb-2 flex items-center gap-2">
-                        <span class="text-emerald-500">✔</span>
-                        2. Bildiyin Alətləri Qeyd Et
-                    </h2>
-                    <p class="text-xs text-slate-500 mb-4">Siyahıdan mənimsədiyin texnologiyaları işarələ:</p>
-                    
-                    <div class="grid grid-cols-2 gap-3 text-sm" id="skills-container">
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="Python" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">Python</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="SQL" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">SQL</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="Flask" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">Flask</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="Docker" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">Docker</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="Git" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">Git</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="HTML/CSS" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">HTML/CSS</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="JavaScript" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">JavaScript</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="React" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">React</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="Pandas/NumPy" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">Pandas/NumPy</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="PowerBI/Tableau" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">PowerBI/Tableau</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="C++" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">C++</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="Linux" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">Linux</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="Networking" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">Networking</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="PyTorch/TensorFlow" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">PyTorch/TensorFlow</span>
-                        </label>
-                        <label class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" value="Kubernetes" class="skill-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700">Kubernetes</span>
-                        </label>
-                    </div>
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="goToSection('cv-section')" class="px-4 py-2 rounded-xl border border-amber-300 text-slate-800 hover:bg-amber-50 text-xs sm:text-sm font-semibold cursor-pointer">
+          CV Builder
+        </button>
+        <button type="button" onclick="exitFullPlanner(); goToSection('analyzer-section')" class="btn-amber px-4 py-2 text-xs sm:text-sm">
+          Start Matching
+        </button>
+      </div>
+    </div>
+  </header>
 
-                    <button id="calc-btn" onclick="calculateMatch()" class="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
-                        <i class="fa-solid fa-calculator"></i>
-                        Uyğunluğu Hesabla
-                    </button>
-                </div>
+  <!-- Hero Section -->
+  <section id="top" class="studio-header-bg text-white border-b border-amber-400/20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 py-12 lg:py-16 text-center space-y-6">
 
-            </div>
+      <div class="drift-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-xs font-semibold">
+        <i class="fa-solid fa-bolt text-amber-300"></i>
+        <span>Personalized IT Roadmap • <span id="hero-role-label" class="mono text-white">backend</span></span>
+      </div>
 
-<!-- Sağ Panel: Nəticələr və Ağıllı Analiz -->
-            <div class="lg:col-span-6 space-y-6">
-                
-                <div class="card-bg p-6 rounded-2xl space-y-6">
-                    
-                    <!-- Əsas Uyğunluq və Başlıq -->
-                    <div class="flex flex-col sm:flex-row items-center gap-6 border-b border-slate-200 pb-6">
-                        <div class="relative w-32 h-32 flex-shrink-0 flex items-center justify-center">
-                            <svg class="w-full h-full" viewBox="0 0 100 100">
-                                <circle class="text-slate-200" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50"/>
-                                <circle id="progress-circle" class="text-blue-600 progress-ring-circle" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50"/>
-                            </svg>
-                            <div class="absolute flex flex-col items-center justify-center text-center">
-                                <span id="match-score" class="text-2xl font-bold text-slate-800">0%</span>
-                                <span class="text-[10px] text-slate-500">Uyğunluq</span>
-                            </div>
-                        </div>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] text-white max-w-4xl mx-auto">
+        Aim for <span id="rotating-field-text" class="text-amber-400 underline decoration-amber-400/50 underline-offset-8 transition-opacity duration-300">Backend</span>, build your plan every day
+      </h1>
 
-                        <div>
-                            <h3 id="role-title" class="text-xl font-bold text-slate-800">Bir Peşə Seçin</h3>
-                            <p id="role-desc" class="text-xs text-slate-500 mt-1">Nəticələri görmək üçün soldan peşə və alətləri seçib hesablayın.</p>
-                            <span id="status-tag" class="inline-block mt-3 px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                                Gözlənilir...
-                            </span>
-                        </div>
-                    </div>
+      <p class="text-purple-100/80 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        Select the tools you already know, spot your missing skills immediately, generate a day-by-day study schedule, and create a clean CV.
+      </p>
 
-                    <!-- 🤖 Ağıllı Məsləhətçi Mühərriki -->
-                    <div>
-                        <h4 class="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-robot text-purple-600"></i>
-                            Ağıllı Məsləhətçi Analizi
-                        </h4>
-                        <div class="space-y-2 text-xs">
-                            <div class="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200">
-                                <span class="text-emerald-700 font-semibold">Mənimsədiyiniz Bacarıqlar:</span>
-                                <p id="matched-list" class="text-slate-700 mt-1">-</p>
-                            </div>
-                            <div class="p-3 bg-rose-50/60 rounded-xl border border-rose-200">
-                                <span class="text-rose-700 font-semibold">Növbəti Öyrənilməli (Çatışmayan) Bacarıqlar:</span>
-                                <p id="missing-list" class="text-slate-700 mt-1">-</p>
-                            </div>
-                        </div>
-                    </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button type="button" onclick="exitFullPlanner(); goToSection('analyzer-section')" class="btn-amber px-6 py-3 text-sm inline-flex items-center gap-2">
+          <span>Calculate Now</span>
+          <i class="fa-solid fa-arrow-down text-xs"></i>
+        </button>
+        <button type="button" onclick="goToSection('cv-section')" class="btn-plum px-5 py-3 text-sm inline-flex items-center gap-2">
+          <i class="fa-solid fa-file-lines text-xs"></i>
+          <span>Build CV</span>
+        </button>
+      </div>
 
-                    <!-- ⏱️ Vaxt Hesablanması -->
-                    <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-hourglass-half text-indigo-600 text-xl"></i>
-                            <div>
-                                <div class="text-xs text-indigo-800 font-medium">Texniki Baza Üçün Təxmini Vaxt</div>
-                                <div id="estimated-time" class="text-sm font-bold text-indigo-950">0 Həftə</div>
-                            </div>
-                        </div>
-                    </div>
+      <!-- Moving Tech Strip -->
+      <div class="ticker-wrap pt-5 border-t border-white/10">
+        <div class="ticker-track gap-2.5 mono text-xs">
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Python</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">SQL</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Flask</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Docker</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">React</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Pandas/NumPy</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Linux</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Networking</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Kubernetes</span>
 
-                    <!-- 📚 Canlı Tədris Resursları -->
-                    <div>
-                        <h4 class="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2">
-                            <i class="fa-solid fa-book-open text-blue-600"></i>
-                            Tövsiyə Olunan Tədris Resursları
-                        </h4>
-                        <ul id="resources-list" class="space-y-1.5 text-xs text-blue-600 font-medium">
-                            <li>- Resurslar burada göstəriləcək</li>
-                        </ul>
-                    </div>
-
-                    <!-- 💡 Müsahibəyə Hazırlıq Məsləhətləri -->
-                    <div>
-                        <h4 class="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2">
-                            <i class="fa-solid fa-user-tie text-amber-600"></i>
-                            Müsahibəyə Hazırlıq Məsləhətləri
-                        </h4>
-                        <ul id="interview-tips-list" class="list-disc list-inside space-y-1 text-xs text-slate-600 bg-amber-50/50 p-3 rounded-xl border border-amber-200">
-                            <li>Müsahibə tövsiyələri daxil ediləcək</li>
-                        </ul>
-                    </div>
-
-                    <!-- 🚀 Fərdi Layihə İdeyası Və Addım-Addım Yol Xəritəsi -->
-                    <div class="p-4 bg-purple-50 border border-purple-200 rounded-xl space-y-2">
-                        <h4 class="text-xs font-bold text-purple-900 flex items-center gap-2">
-                            <i class="fa-solid fa-diagram-project text-purple-600"></i>
-                            CV-ni Gücləndirəcək Fərdi Layihə Plani:
-                        </h4>
-                        <div id="project-title" class="text-sm font-bold text-slate-800">--</div>
-                        <div id="project-stack" class="text-xs text-purple-700 font-semibold">--</div>
-                        <ul id="project-steps" class="list-disc list-inside text-xs text-slate-600 space-y-1 mt-2">
-                            <li>Addımlar yüklənir...</li>
-                        </ul>
-                    </div>
-
-                </div>
-
-            </div>
-
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Python</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">SQL</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Flask</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Docker</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">React</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Pandas/NumPy</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Linux</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Networking</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-amber-200">Kubernetes</span>
         </div>
-
-        <!-- BÖLMƏ 2: Avtomatik CV Generatoru Məlumat Daxiletmə Forması -->
-        <div id="section-cv" class="hidden max-w-3xl mx-auto card-bg p-8 rounded-2xl shadow-sm">
-            <div class="border-b border-slate-200 pb-4 mb-6">
-                <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                    <i class="fa-solid fa-address-card text-blue-600"></i>
-                    Peşəkar CV Generatoru
-                </h2>
-                <p class="text-xs text-slate-500 mt-1">
-                    Məlumatlarınızı daxil edin və dizayn olunmuş rəngli CV-nizi dərhal əldə edin!
-                </p>
-            </div>
-            
-            <form id="cv-form" class="space-y-4 text-sm" onsubmit="generateCV(event)">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block font-medium text-slate-700 mb-1">Ad və Soyad</label>
-                        <input type="text" id="cv-name" value="Musayeva Gunel" class="w-full p-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" required>
-                    </div>
-                    <div>
-                        <label class="block font-medium text-slate-700 mb-1">E-poçt / Əlaqə / Məkan</label>
-                        <input type="text" id="cv-contact" value="musayevagunel2007@gmail.com | Bakı, Azərbaycan" class="w-full p-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" required>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block font-medium text-slate-700 mb-1">İxtisas / Hədəf Vəzifə</label>
-                    <input type="text" id="cv-target-role" value="Kibertəhlükəsizlik mütəxəssisi" class="w-full p-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" required>
-                </div>
-
-                <div>
-                    <label class="block font-medium text-slate-700 mb-1">Haqqında / Peşəkar Xülasə (Summary)</label>
-                    <textarea id="cv-summary" rows="2" class="w-full p-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Özünüz haqqında qısa məlumat...">İT və Kibertəhlükəsizlik sahəsində biliklərini inkişaf etdirən, sistem təhlükəsizliyi və proqramlaşdırmaya marağı olan həvəsli kadr.</textarea>
-                </div>
-
-                <div>
-                    <label class="block font-medium text-slate-700 mb-1">Təhsil Məlumatları</label>
-                    <textarea id="cv-education" rows="2" class="w-full p-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" required>UNEC - İnformasiya Texnologiyaları (İngilis bölməsi, 2-ci kurs)</textarea>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block font-medium text-slate-700 mb-1">Texniki Bacarıqlar (Vergüllə)</label>
-                        <input type="text" id="cv-skills" value="Python, Networking, Flask, Git, SQL, Linux" class="w-full p-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" required>
-                    </div>
-                    <div>
-                        <label class="block font-medium text-slate-700 mb-1">Xarici Dillər (Vergüllə)</label>
-                        <input type="text" id="cv-languages" value="Azərbaycan dili (Ana dili), İngilis dili (B1-B2), Türk dili" class="w-full p-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block font-medium text-slate-700 mb-1">İş / Könüllülük Təcrübəsi və Layihələr</label>
-                    <textarea id="cv-experience" rows="3" class="w-full p-3 border rounded-xl border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" required>• ASAN Xidmət Könüllüsü
-• SkillVerse Career Matcher Proyekt Tərtibatçısı
-• Universitete aid bir neçə İT və analitika layihələrinin tərtibatçısı</textarea>
-                </div>
-
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    Rəngli Peşəkar CV-ni Hazırla
-                </button>
-            </form>
-        </div>
+      </div>
 
     </div>
+  </section>
 
-    <!-- CV Modal Preview Panel (RƏNGLİ TWO-COLUMN CV ŞABLONU) -->
-    <div id="cv-modal" class="fixed inset-0 bg-black/70 hidden flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
-        
-        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden relative border border-slate-200 my-8" id="cv-modal-content">
-            
-            <!-- Modern Two-Column Layout -->
-            <div class="grid grid-cols-1 md:grid-cols-12 min-h-[600px]">
-                
-                <!-- Sol Sütun (Dark Modern Sidebar) -->
-                <div class="md:col-span-4 bg-slate-900 text-white p-6 space-y-6 flex flex-col justify-between">
-                    <div class="space-y-6">
-                        <!-- Profil Başlıq -->
-                        <div>
-                            <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold text-white mb-4 shadow-lg">
-                                GM
-                            </div>
-                            <h2 id="out-name" class="text-xl font-bold leading-tight text-white">--</h2>
-                            <p id="out-role" class="text-blue-400 font-medium text-xs mt-1 uppercase tracking-wider">--</p>
-                        </div>
+  <!-- Main 2-Column Career Analyzer & Planner -->
+  <main id="analyzer-section" class="max-w-7xl w-full mx-auto px-4 sm:px-8 py-10">
+    <div id="analyzer-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-                        <!-- Əlaqə Məlumatları -->
-                        <div class="space-y-2 border-t border-slate-800 pt-4 text-xs">
-                            <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Əlaqə</h3>
-                            <div class="text-slate-300 break-words flex items-center gap-2">
-                                <i class="fa-solid fa-envelope text-blue-400"></i>
-                                <span id="out-contact">--</span>
-                            </div>
-                        </div>
+      <!-- Left Column: Step 1 Role + Step 2 Known Skills -->
+      <div id="left-selector-col" class="lg:col-span-5 space-y-6">
 
-                        <!-- Dillər -->
-                        <div class="border-t border-slate-800 pt-4 text-xs">
-                            <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Xarici Dillər</h3>
-                            <ul id="out-languages" class="space-y-1.5 text-slate-300">
-                                <li>--</li>
-                            </ul>
-                        </div>
+        <!-- Step 1: Target Role -->
+        <div class="bento-panel p-6 space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-950 flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 text-xs flex items-center justify-center font-extrabold">1</span>
+            Choose Target IT Role
+          </h2>
 
-                        <!-- Personal Skills -->
-                        <div class="border-t border-slate-800 pt-4 text-xs">
-                            <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Şəxsi Keyfiyyətlər</h3>
-                            <ul class="space-y-1 text-slate-300 list-disc list-inside text-[11px]">
-                                <li>Məsuliyyətli və dəqiq</li>
-                                <li>Komandada işləmə bacarığı</li>
-                                <li>Problem həll etmə kabiliyyəti</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="text-[10px] text-slate-500 pt-4 border-t border-slate-800 text-center">
-                        Generated by SkillVerse Platform
-                    </div>
-                </div>
-
-                <!-- Sağ Sütun (White Content Area) -->
-                <div class="md:col-span-8 p-6 sm:p-8 space-y-6 bg-white text-slate-800">
-                    
-                    <!-- Peşəkar Xülasə -->
-                    <div>
-                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2 flex items-center gap-2 border-b border-blue-100 pb-1">
-                            <i class="fa-solid fa-user text-blue-500"></i>
-                            Peşəkar Xülasə
-                        </h3>
-                        <p id="out-summary" class="text-xs text-slate-600 leading-relaxed">--</p>
-                    </div>
-
-                    <!-- Təhsil -->
-                    <div>
-                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2 flex items-center gap-2 border-b border-blue-100 pb-1">
-                            <i class="fa-solid fa-graduation-cap text-blue-500"></i>
-                            Təhsil
-                        </h3>
-                        <p id="out-education" class="text-xs text-slate-800 font-medium leading-relaxed">--</p>
-                    </div>
-
-                    <!-- Texniki Bacarıqlar -->
-                    <div>
-                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2 flex items-center gap-2 border-b border-blue-100 pb-1">
-                            <i class="fa-solid fa-code text-blue-500"></i>
-                            Texniki Bacarıqlar
-                        </h3>
-                        <div id="out-skills" class="flex flex-wrap gap-1.5 mt-2"></div>
-                    </div>
-
-                    <!-- Təcrübə & Layihələr -->
-                    <div>
-                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2 flex items-center gap-2 border-b border-blue-100 pb-1">
-                            <i class="fa-solid fa-briefcase text-blue-500"></i>
-                            Təcrübə & Layihələr
-                        </h3>
-                        <div id="out-experience" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line space-y-1">--</div>
-                    </div>
-
-                </div>
-
+          <div class="grid grid-cols-2 gap-2.5" id="roles-grid">
+            <div data-role="backend" onclick="selectRole('backend')" class="role-option-tile selected-card flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-server"></i>
+              </span>
+              <span class="font-bold text-xs">Backend Dev</span>
             </div>
 
-            <!-- Düymələr -->
-            <div class="flex gap-3 no-print p-4 bg-slate-50 border-t border-slate-200 justify-end">
-                <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition flex items-center gap-2 cursor-pointer shadow-md">
-                    <i class="fa-solid fa-print"></i>
-                    PDF Kimi Yüklə / Çap Et
-                </button>
-                <button onclick="closeCVModal()" class="px-5 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2.5 rounded-xl font-semibold text-sm transition cursor-pointer">
-                    Bağla
-                </button>
+            <div data-role="frontend" onclick="selectRole('frontend')" class="role-option-tile flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-code"></i>
+              </span>
+              <span class="font-bold text-xs">Frontend Dev</span>
             </div>
+
+            <div data-role="fullstack" onclick="selectRole('fullstack')" class="role-option-tile flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-layer-group"></i>
+              </span>
+              <span class="font-bold text-xs">Full Stack Dev</span>
+            </div>
+
+            <div data-role="data_analyst" onclick="selectRole('data_analyst')" class="role-option-tile flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-chart-pie"></i>
+              </span>
+              <span class="font-bold text-xs">Data Analyst</span>
+            </div>
+
+            <div data-role="cybersecurity" onclick="selectRole('cybersecurity')" class="role-option-tile flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-shield-halved"></i>
+              </span>
+              <span class="font-bold text-xs">Cybersecurity</span>
+            </div>
+
+            <div data-role="ai_ml" onclick="selectRole('ai_ml')" class="role-option-tile flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-brain"></i>
+              </span>
+              <span class="font-bold text-xs">AI / ML Engineer</span>
+            </div>
+
+            <div data-role="devops" onclick="selectRole('devops')" class="role-option-tile flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-cloud"></i>
+              </span>
+              <span class="font-bold text-xs">DevOps / Cloud</span>
+            </div>
+
+            <div data-role="mobile" onclick="selectRole('mobile')" class="role-option-tile flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-mobile-screen"></i>
+              </span>
+              <span class="font-bold text-xs">Mobile Developer</span>
+            </div>
+
+            <div data-role="embedded" onclick="selectRole('embedded')" class="role-option-tile col-span-2 flex items-center gap-2.5">
+              <span class="tile-icon w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-microchip"></i>
+              </span>
+              <span class="font-bold text-xs">Embedded Systems</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Known Skills -->
+        <div class="bento-panel p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-950 flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 text-xs flex items-center justify-center font-extrabold">2</span>
+                Skills You Already Know
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">Check the technologies you have practiced:</p>
+            </div>
+            <button type="button" onclick="clearAllSkills()" class="text-xs px-3 py-1.5 rounded-lg border border-amber-300 hover:bg-amber-50 text-slate-800 font-semibold cursor-pointer">
+              Clear All
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs mono" id="skills-container">
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="Python" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">Python</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="SQL" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">SQL</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="Flask" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">Flask</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="Docker" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">Docker</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="Git" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">Git</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="HTML/CSS" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">HTML/CSS</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="JavaScript" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">JavaScript</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="React" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">React</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="Pandas/NumPy" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">Pandas/NumPy</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="PowerBI/Tableau" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">PowerBI/Tableau</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="C++" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">C++</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="Linux" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">Linux</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="Networking" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">Networking</span>
+            </label>
+            <label class="flex items-center space-x-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="PyTorch/TensorFlow" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">PyTorch/TensorFlow</span>
+            </label>
+            <label class="flex items-center space-x-2 col-span-2 bg-[#fdfbf7] p-2.5 rounded-xl border border-amber-200/70 cursor-pointer hover:border-amber-500 font-semibold">
+              <input type="checkbox" value="Kubernetes" onchange="onSelectionChanged()" class="skill-checkbox rounded accent-amber-500">
+              <span class="text-slate-800">Kubernetes</span>
+            </label>
+          </div>
+
+          <button type="button" id="calc-btn" onclick="runCalculation()" class="w-full mt-4 btn-amber py-3.5 text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i>
+            Calculate Match &amp; Build Plan
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Empty State Before Calculation, Full Results After -->
+      <div id="right-results-col" class="lg:col-span-7 space-y-6">
+
+        <!-- Full Planner Exit Banner (Shown only when Full Planner mode is active) -->
+        <div id="full-planner-banner" class="hidden bento-panel p-4 flex flex-wrap items-center justify-between gap-3 bg-amber-50/90 border-amber-300">
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-950">
+            <span class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center">
+              <i class="fa-solid fa-table-cells-large"></i>
+            </span>
+            <span>Full Planner View — Expanded Schedule Grid</span>
+          </div>
+          <button type="button" onclick="exitFullPlanner()" class="btn-plum px-4 py-2 text-xs">
+            ← Back to Split View
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-result-state" class="bento-panel border-2 border-dashed border-amber-300 py-20 px-6 text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-compass-drafting"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-950">No Analysis Generated Yet</h3>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+            Select a target IT role, check the skills you already know, and click <strong>"Calculate Match &amp; Build Plan"</strong>. Your match percentage, skill gaps, and study schedule will appear here.
+          </p>
+        </div>
+
+        <!-- Results Panel -->
+        <div id="result-panel" class="bento-panel p-6 space-y-6 hidden">
+
+          <!-- Match Ring & Role Summary -->
+          <div class="flex flex-col sm:flex-row items-center gap-6 border-b border-amber-200/70 pb-6">
+            <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 100 100">
+                <circle class="text-amber-100" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+                <circle id="progress-circle" class="text-amber-500 progress-ring-circle" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+              </svg>
+              <div class="absolute flex flex-col items-center justify-center text-center">
+                <span id="match-score" class="text-2xl font-extrabold text-slate-950 mono">0%</span>
+                <span class="text-[10px] text-slate-500 font-semibold">Match</span>
+              </div>
+            </div>
+
+            <div>
+              <h3 id="role-title" class="text-2xl font-extrabold text-slate-950">Backend Developer</h3>
+              <p id="role-desc" class="text-xs text-slate-600 mt-1"></p>
+              <span id="status-tag" class="inline-block mt-3 px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                In Progress
+              </span>
+            </div>
+          </div>
+
+          <!-- Skill Gap Analysis -->
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-950 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-robot text-amber-600"></i>
+              Skill Gap Analysis
+            </h4>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 bg-amber-50/90 rounded-xl border border-amber-200">
+                <span class="text-amber-900 font-bold">Matched Skills:</span>
+                <p id="matched-list" class="text-slate-800 mt-1 mono">-</p>
+              </div>
+              <div class="p-3 bg-rose-50/80 rounded-xl border border-rose-200">
+                <span class="text-rose-800 font-bold">Missing Skills to Learn Next:</span>
+                <p id="missing-list" class="text-slate-800 mt-1 mono">-</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Day / Hour Personal Study Planner -->
+          <div id="plan-section" class="p-4 bg-[#120c24] text-white rounded-2xl space-y-4 border border-amber-400/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div>
+                <h4 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                  <i class="fa-solid fa-calendar-check"></i>
+                  Personal Study Plan for Missing Skills
+                </h4>
+                <p class="text-[11px] text-purple-100/75">Packed into days based on your target role and missing topics.</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <label class="text-purple-100/80 font-medium">Hrs/day:</label>
+                <input id="plan-hours-input" type="number" min="0.5" max="8" step="0.5" value="1.5" onchange="rebuildPlanFromCurrentMissing()" class="w-16 px-2 py-1 border border-amber-400/40 rounded-lg bg-[#1d1438] text-amber-300 font-bold mono">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="rebuildPlanFromCurrentMissing()" class="btn-amber px-3.5 py-1.5 text-xs">
+                Build Plan From Gaps
+              </button>
+              <button type="button" onclick="rolloverPlanTasks()" class="btn-plum px-3.5 py-1.5 text-xs">
+                Roll Over Incomplete Tasks
+              </button>
+              <button type="button" id="toggle-full-planner-btn" onclick="toggleFullPlanner()" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-amber-200 border border-amber-300/30 text-xs font-bold cursor-pointer">
+                Expand Full Planner
+              </button>
+            </div>
+
+            <div id="plan-stats" class="text-xs text-amber-200/90 font-semibold mono"></div>
+            <div id="embedded-plan-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Estimated Duration -->
+          <div class="p-4 bg-amber-50/80 border border-amber-300/70 rounded-xl flex items-center gap-3">
+            <i class="fa-solid fa-hourglass-half text-amber-600 text-xl"></i>
+            <div>
+              <div class="text-xs text-slate-600 font-semibold">Estimated Time for Core Stack</div>
+              <div id="estimated-time" class="text-sm font-extrabold text-slate-950 mono">0 Days</div>
+            </div>
+          </div>
+
+          <!-- Recommended Resources -->
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-book-open text-amber-600"></i>
+              Recommended Learning Resources
+            </h4>
+            <ul id="resources-list" class="space-y-1.5 text-xs text-amber-800 font-semibold"></ul>
+          </div>
+
+          <!-- Interview Tips -->
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-950 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-user-tie text-amber-600"></i>
+              Interview Preparation Tips
+            </h4>
+            <ul id="interview-tips-list" class="list-disc list-inside space-y-1.5 text-xs text-slate-700 bg-[#fdfbf7] p-3.5 rounded-xl border border-amber-200/70"></ul>
+          </div>
+
+          <!-- Portfolio Project -->
+          <div class="p-4 bg-[#fdfbf7] border border-amber-300/70 rounded-xl space-y-2">
+            <h4 class="text-xs font-extrabold text-slate-950 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-diagram-project text-amber-600"></i>
+              Portfolio Project Blueprint:
+            </h4>
+            <div id="project-title" class="text-sm font-extrabold text-slate-950">--</div>
+            <div id="project-stack" class="text-xs text-amber-800 font-bold mono">--</div>
+            <ul id="project-steps" class="list-disc list-inside text-xs text-slate-700 space-y-1 mt-2"></ul>
+          </div>
 
         </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- CV Builder Section -->
+  <section id="cv-section" class="max-w-7xl w-full mx-auto px-4 sm:px-8 pb-14">
+    <div class="mb-6">
+      <h2 class="text-2xl font-extrabold text-slate-950">Automatic CV Builder</h2>
+      <p class="text-xs text-slate-500 mt-1">Fill in your details and generate a clean resume ready for print or PDF export.</p>
     </div>
 
-    <!-- JavaScript Məntiqi -->
-    <script>
-        let selectedRole = 'cybersecurity'; // Defolt seçilmiş peşə
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <div class="lg:col-span-7 bento-panel p-6">
+        <form id="cv-form" class="space-y-4 text-sm" onsubmit="generateCV(event)">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1 text-xs">Full Name</label>
+              <input type="text" id="cv-name" value="Gunel Musayeva" class="w-full p-2.5 border border-amber-200 rounded-lg focus:border-amber-500 outline-none" required>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1 text-xs">Email / Contact / Location</label>
+              <input type="text" id="cv-contact" value="gunel.musayeva@example.com | Baku, Azerbaijan" class="w-full p-2.5 border border-amber-200 rounded-lg focus:border-amber-500 outline-none" required>
+            </div>
+          </div>
 
-        function switchTab(tab) {
-            if(tab === 'matcher') {
-                document.getElementById('section-matcher').classList.remove('hidden');
-                document.getElementById('section-cv').classList.add('hidden');
-                document.getElementById('tab-matcher').className = "px-6 py-3 rounded-xl font-semibold bg-blue-600 text-white shadow-sm flex items-center gap-2 transition cursor-pointer";
-                document.getElementById('tab-cv').className = "px-6 py-3 rounded-xl font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 flex items-center gap-2 transition cursor-pointer";
-            } else {
-                document.getElementById('section-matcher').classList.add('hidden');
-                document.getElementById('section-cv').classList.remove('hidden');
-                document.getElementById('tab-cv').className = "px-6 py-3 rounded-xl font-semibold bg-blue-600 text-white shadow-sm flex items-center gap-2 transition cursor-pointer";
-                document.getElementById('tab-matcher').className = "px-6 py-3 rounded-xl font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 flex items-center gap-2 transition cursor-pointer";
-            }
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1 text-xs">Target Role / Specialization</label>
+            <input type="text" id="cv-target-role" value="Backend Developer" class="w-full p-2.5 border border-amber-200 rounded-lg focus:border-amber-500 outline-none" required>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1 text-xs">Professional Summary</label>
+            <textarea id="cv-summary" rows="2" class="w-full p-2.5 border border-amber-200 rounded-lg focus:border-amber-500 outline-none">Information Technology student building web applications, database-driven systems, and analytical projects with a focus on clean architecture and continuous learning.</textarea>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1 text-xs">Education</label>
+            <textarea id="cv-education" rows="2" class="w-full p-2.5 border border-amber-200 rounded-lg focus:border-amber-500 outline-none" required>B.Sc. in Information Technology (English Track), Year 2</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1 text-xs">Technical Skills (Comma-separated)</label>
+              <input type="text" id="cv-skills" value="Python, SQL, Flask, Git, HTML/CSS, Linux" class="w-full p-2.5 border border-amber-200 rounded-lg focus:border-amber-500 outline-none" required>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1 text-xs">Languages (Comma-separated)</label>
+              <input type="text" id="cv-languages" value="Azerbaijani (Native), English (B1–B2), Turkish" class="w-full p-2.5 border border-amber-200 rounded-lg focus:border-amber-500 outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1 text-xs">Projects &amp; Experience</label>
+            <textarea id="cv-experience" rows="3" class="w-full p-2.5 border border-amber-200 rounded-lg focus:border-amber-500 outline-none" required>• SkillVerse Career Matcher &amp; Study Planner — Built an interactive web app for skill gap analysis, day/hour study scheduling, and CV generation.
+• Academic &amp; Personal IT Projects — Developed backend, database, and data-focused applications using Python, SQL, and Git.</textarea>
+          </div>
+
+          <button type="submit" class="w-full btn-amber py-3 text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            Generate CV Preview
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-5 bento-panel p-6 space-y-3">
+        <h3 class="text-base font-extrabold text-slate-950">Resume Tips</h3>
+        <ul class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+          <li class="p-3 bg-[#fdfbf7] rounded-xl border border-amber-200/70">
+            <strong class="text-slate-950 block mb-0.5">Role alignment:</strong>
+            Highlight skills and tools that directly match the position you are targeting.
+          </li>
+          <li class="p-3 bg-[#fdfbf7] rounded-xl border border-amber-200/70">
+            <strong class="text-slate-950 block mb-0.5">Concrete project outcomes:</strong>
+            State what stack you used and what problem your project solves.
+          </li>
+          <li class="p-3 bg-[#fdfbf7] rounded-xl border border-amber-200/70">
+            <strong class="text-slate-950 block mb-0.5">Clear scannability:</strong>
+            Keep bullet points concise and easy to read.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CV Preview Modal -->
+  <div id="cv-modal" class="fixed inset-0 bg-slate-950/75 hidden flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden relative border border-amber-200 my-8" id="cv-modal-content">
+      <div class="grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
+        <div class="md:col-span-4 bg-[#120c24] text-white p-6 space-y-6 flex flex-col justify-between">
+          <div class="space-y-6">
+            <div>
+              <div id="out-initials" class="w-16 h-16 bg-amber-400 text-slate-950 rounded-xl flex items-center justify-center text-2xl font-extrabold mono mb-3">
+                GM
+              </div>
+              <h3 id="out-name" class="text-xl font-extrabold leading-tight">Gunel Musayeva</h3>
+              <p id="out-role" class="text-xs text-amber-300 font-semibold mt-1">Backend Developer</p>
+            </div>
+
+            <div>
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-purple-200/60 mb-2">Contact</h4>
+              <p id="out-contact" class="text-xs text-purple-100 break-words leading-relaxed"></p>
+            </div>
+
+            <div>
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-purple-200/60 mb-2">Technical Skills</h4>
+              <div id="out-skills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-purple-200/60 mb-2">Languages</h4>
+              <ul id="out-languages" class="text-xs text-purple-100 space-y-1"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-8 p-6 sm:p-8 space-y-6 bg-white">
+          <div class="flex items-start justify-between gap-4 border-b border-amber-200/70 pb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded border border-amber-300">
+                Curriculum Vitae
+              </span>
+              <h2 id="out-header-name" class="text-2xl font-extrabold text-slate-950 mt-2">Gunel Musayeva</h2>
+            </div>
+            <button type="button" onclick="closeCVModal()" class="no-print text-slate-500 hover:text-slate-950 text-xl px-2 py-1 cursor-pointer" title="Close">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-950">Summary</h4>
+            <p id="out-summary" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-950">Education</h4>
+            <p id="out-education" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-950">Projects &amp; Experience</h4>
+            <p id="out-experience" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
+          </div>
+
+          <div class="no-print pt-4 border-t border-amber-200/70 flex flex-wrap gap-3 justify-end">
+            <button type="button" onclick="window.print()" class="btn-amber px-4 py-2 text-xs flex items-center gap-2">
+              <i class="fa-solid fa-print"></i>
+              Print / Save PDF
+            </button>
+            <button type="button" onclick="closeCVModal()" class="px-4 py-2 rounded-lg border border-amber-300 hover:bg-amber-50 text-xs font-semibold text-slate-800 cursor-pointer">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROLES_DATA = {
+      backend: {
+        title: "Backend Developer",
+        desc: "Building server-side logic, relational databases, REST APIs, and secure authentication workflows.",
+        skills: ["Python", "SQL", "Flask", "Docker", "Git", "Linux"],
+        resources: [
+          { name: "Flask Official Documentation", url: "https://flask.palletsprojects.com/" },
+          { name: "SQLBolt — Interactive SQL Lessons", url: "https://sqlbolt.com/" },
+          { name: "Docker Getting Started Guide", url: "https://docs.docker.com/get-started/" }
+        ],
+        tips: [
+          "Explain RESTful HTTP status codes (200, 201, 400, 401, 404, 500) and when each is returned.",
+          "Be ready to discuss SQL JOIN types, indexing, and transactions with practical examples.",
+          "Understand authentication (JWT / Session) and secure password hashing."
+        ],
+        project: {
+          title: "Task & User Management REST API",
+          stack: "Python • Flask • SQL • Docker • Git",
+          steps: [
+            "Design a normalized SQL schema for users and tasks.",
+            "Implement CRUD endpoints and authentication routes.",
+            "Containerize with Docker and push to GitHub."
+          ]
         }
-
-        function selectRole(roleKey, element) {
-            selectedRole = roleKey;
-            document.querySelectorAll('.role-card').forEach(el => el.classList.remove('selected-card'));
-            element.classList.add('selected-card');
-            calculateMatch();
+      },
+      frontend: {
+        title: "Frontend Developer",
+        desc: "Crafting responsive user interfaces, accessible layouts, and interactive client-side applications.",
+        skills: ["HTML/CSS", "JavaScript", "React", "Git"],
+        resources: [
+          { name: "MDN Web Docs — HTML, CSS & JS", url: "https://developer.mozilla.org/" },
+          { name: "React Official Learn Guide", url: "https://react.dev/learn" },
+          { name: "JavaScript.info", url: "https://javascript.info/" }
+        ],
+        tips: [
+          "Review DOM events, array methods, and asynchronous JS (Promises, async/await).",
+          "Explain React state, props, component lifecycle/effects, and re-rendering clearly.",
+          "Demonstrate Flexbox vs Grid and responsive layout decisions."
+        ],
+        project: {
+          title: "Interactive Dashboard & Filtering Web App",
+          stack: "HTML/CSS • JavaScript • React • Git",
+          steps: [
+            "Build reusable UI components with search and category filtering.",
+            "Fetch data from an API and handle loading and error states."
+          ]
         }
-
-        async function calculateMatch() {
-            const btn = document.getElementById('calc-btn');
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Hesablanır...`;
-
-            const checkedSkills = Array.from(document.querySelectorAll('.skill-checkbox:checked')).map(cb => cb.value);
-
-            try {
-                const response = await fetch('/calculate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ role: selectedRole, skills: checkedSkills })
-                });
-
-                if (!response.ok) throw new Error('Server xətası');
-
-                const data = await response.json();
-
-                document.getElementById('role-title').innerText = data.role_title;
-                document.getElementById('role-desc').innerText = data.description;
-                document.getElementById('match-score').innerText = data.match_percentage + '%';
-
-                const circle = document.getElementById('progress-circle');
-                const circumference = 251.2;
-                circle.style.strokeDashoffset = circumference - (data.match_percentage / 100) * circumference;
-                circle.style.stroke = data.status_color;
-
-                const statusTag = document.getElementById('status-tag');
-                statusTag.innerText = data.status_tag;
-                statusTag.style.color = data.status_color;
-
-                document.getElementById('matched-list').innerText = data.matched_skills.length > 0 ? data.matched_skills.join(', ') : 'Heç biri seçilməyib';
-                document.getElementById('missing-list').innerText = data.missing_skills.length > 0 ? data.missing_skills.join(', ') : 'Təbriklər! Bütün tələb olunan bacarıqlara sahibsiniz.';
-
-                document.getElementById('estimated-time').innerText = data.estimated_time;
-
-                const resList = document.getElementById('resources-list');
-                resList.innerHTML = '';
-                if (data.resources && data.resources.length > 0) {
-                    data.resources.forEach(res => {
-                        resList.innerHTML += `<li><a href="${res.url}" target="_blank" class="hover:underline flex items-center gap-1"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> ${res.title}</a></li>`;
-                    });
-                }
-
-                const tipsList = document.getElementById('interview-tips-list');
-                tipsList.innerHTML = '';
-                if (data.interview_tips && data.interview_tips.length > 0) {
-                    data.interview_tips.forEach(tip => {
-                        tipsList.innerHTML += `<li>${tip}</li>`;
-                    });
-                }
-
-                if (data.project_details && data.project_details.title) {
-                    document.getElementById('project-title').innerText = data.project_details.title;
-                    document.getElementById('project-stack').innerText = "İstifadə olunacaq alətlər: " + (data.project_details.stack || "");
-                    const stepsList = document.getElementById('project-steps');
-                    stepsList.innerHTML = '';
-                    (data.project_details.steps || []).forEach(step => {
-                        stepsList.innerHTML += `<li>${step}</li>`;
-                    });
-                }
-
-            } catch (err) {
-                console.error(err);
-            } finally {
-                btn.innerHTML = `<i class="fa-solid fa-calculator"></i> Uyğunluğu Hesabla`;
-            }
+      },
+      fullstack: {
+        title: "Full Stack Developer",
+        desc: "Working across both frontend interfaces and backend APIs/databases to ship complete features.",
+        skills: ["HTML/CSS", "JavaScript", "React", "Python", "Flask", "SQL", "Git"],
+        resources: [
+          { name: "Full Stack Open", url: "https://fullstackopen.com/" },
+          { name: "MDN Web Docs", url: "https://developer.mozilla.org/" },
+          { name: "Flask Documentation", url: "https://flask.palletsprojects.com/" }
+        ],
+        tips: [
+          "Explain how frontend and backend communicate via JSON and handle CORS/auth.",
+          "Be able to trace a user action from the UI button all the way to the database and back."
+        ],
+        project: {
+          title: "End-to-End Full Stack Web Application",
+          stack: "React • HTML/CSS • JavaScript • Python • Flask • SQL",
+          steps: [
+            "Create the database tables and REST API endpoints.",
+            "Connect the frontend UI to the backend and test complete workflows."
+          ]
         }
-
-        function generateCV(e) {
-            e.preventDefault();
-
-            document.getElementById('out-name').innerText = document.getElementById('cv-name').value;
-            document.getElementById('out-role').innerText = document.getElementById('cv-target-role').value;
-            document.getElementById('out-contact').innerText = document.getElementById('cv-contact').value;
-            document.getElementById('out-summary').innerText = document.getElementById('cv-summary').value;
-            document.getElementById('out-education').innerText = document.getElementById('cv-education').value;
-            document.getElementById('out-experience').innerText = document.getElementById('cv-experience').value;
-
-            const langsArr = document.getElementById('cv-languages').value.split(',');
-            const langContainer = document.getElementById('out-languages');
-            langContainer.innerHTML = '';
-            langsArr.forEach(l => {
-                if(l.trim()) {
-                    langContainer.innerHTML += `<li>${l.trim()}</li>`;
-                }
-            });
-
-            const skillsArr = document.getElementById('cv-skills').value.split(',');
-            const skillsContainer = document.getElementById('out-skills');
-            skillsContainer.innerHTML = '';
-            skillsArr.forEach(s => {
-                if(s.trim()) {
-                    skillsContainer.innerHTML += `<span class="px-2.5 py-1 bg-blue-50 border border-blue-200 text-blue-700 text-xs rounded-lg font-semibold shadow-sm">${s.trim()}</span>`;
-                }
-            });
-
-            document.getElementById('cv-modal').classList.remove('hidden');
+      },
+      data_analyst: {
+        title: "Data Analyst",
+        desc: "Collecting, cleaning, querying, and visualizing data to support data-driven decisions.",
+        skills: ["Python", "SQL", "Pandas/NumPy", "PowerBI/Tableau", "Git"],
+        resources: [
+          { name: "Pandas Official Documentation", url: "https://pandas.pydata.org/docs/" },
+          { name: "Mode SQL Tutorial", url: "https://mode.com/sql-tutorial/" },
+          { name: "Kaggle Learn", url: "https://www.kaggle.com/learn" }
+        ],
+        tips: [
+          "Explain how you handle missing values, duplicates, and outliers during data cleaning.",
+          "Practice answering business questions with SQL GROUP BY, CTEs, and window functions."
+        ],
+        project: {
+          title: "Sales & User Behavior Analytics Dashboard",
+          stack: "Python • Pandas/NumPy • SQL • PowerBI/Tableau",
+          steps: [
+            "Clean the raw dataset and compute core KPIs.",
+            "Present clear insights using SQL queries and visual charts."
+          ]
         }
-
-        function closeCVModal() {
-            document.getElementById('cv-modal').classList.add('hidden');
+      },
+      cybersecurity: {
+        title: "Cybersecurity Specialist",
+        desc: "Analyzing, monitoring, and defending systems, networks, and applications against threats.",
+        skills: ["Linux", "Networking", "Python", "Git"],
+        resources: [
+          { name: "TryHackMe", url: "https://tryhackme.com/" },
+          { name: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+          { name: "Cisco Networking Academy", url: "https://www.netacad.com/" }
+        ],
+        tips: [
+          "Know OSI/TCP-IP layers, common ports, DNS, HTTP/HTTPS, and firewall concepts.",
+          "Be able to explain common web vulnerabilities and how to mitigate them."
+        ],
+        project: {
+          title: "Network & Log Security Assessment Script + Report",
+          stack: "Linux • Networking • Python",
+          steps: [
+            "Analyze network traffic, ports, or logs in a safe lab environment.",
+            "Document findings and practical remediation steps."
+          ]
         }
+      },
+      ai_ml: {
+        title: "AI / ML Engineer",
+        desc: "Building, training, evaluating, and iterating on machine learning and deep learning models.",
+        skills: ["Python", "Pandas/NumPy", "PyTorch/TensorFlow", "Git"],
+        resources: [
+          { name: "PyTorch Tutorials", url: "https://pytorch.org/tutorials/" },
+          { name: "Scikit-Learn User Guide", url: "https://scikit-learn.org/stable/user_guide.html" },
+          { name: "Kaggle Learn — Intro to Machine Learning", url: "https://www.kaggle.com/learn/intro-to-machine-learning" }
+        ],
+        tips: [
+          "Explain train/validation/test splits, overfitting, and relevant evaluation metrics.",
+          "Discuss feature preparation and how you validate whether a change actually improves the model."
+        ],
+        project: {
+          title: "Classification or Prediction ML Pipeline",
+          stack: "Python • Pandas/NumPy • PyTorch/TensorFlow",
+          steps: [
+            "Prepare features and build a clean baseline model.",
+            "Evaluate metrics and iterate to improve generalization."
+          ]
+        }
+      },
+      devops: {
+        title: "DevOps / Cloud Engineer",
+        desc: "Automating builds, deployments, containerization, and cloud/Linux infrastructure.",
+        skills: ["Linux", "Docker", "Kubernetes", "Git", "Python"],
+        resources: [
+          { name: "Kubernetes Documentation", url: "https://kubernetes.io/docs/home/" },
+          { name: "Docker Docs", url: "https://docs.docker.com/" },
+          { name: "Linux Journey", url: "https://linuxjourney.com/" }
+        ],
+        tips: [
+          "Explain containers vs VMs and how CI/CD pipelines automate testing and delivery.",
+          "Be comfortable with Linux permissions, processes, networking checks, and logs."
+        ],
+        project: {
+          title: "Containerized Service & Automated CI/CD Workflow",
+          stack: "Linux • Docker • Kubernetes • Git",
+          steps: [
+            "Write a clean Dockerfile and run the service locally.",
+            "Configure version control and automated build/check steps."
+          ]
+        }
+      },
+      mobile: {
+        title: "Mobile Developer",
+        desc: "Building responsive mobile applications with smooth navigation and API integration.",
+        skills: ["JavaScript", "React", "Git", "HTML/CSS"],
+        resources: [
+          { name: "React Native Docs", url: "https://reactnative.dev/docs/getting-started" },
+          { name: "MDN Web Docs", url: "https://developer.mozilla.org/" }
+        ],
+        tips: [
+          "Discuss mobile screen adaptation, navigation flows, and offline/cached states.",
+          "Focus on usability, fast feedback, and clean state updates."
+        ],
+        project: {
+          title: "Personal Habit & Task Mobile App",
+          stack: "JavaScript • React • Git",
+          steps: [
+            "Create core screens and local persistence.",
+            "Implement adding, completing, and filtering items."
+          ]
+        }
+      },
+      embedded: {
+        title: "Embedded Systems Engineer",
+        desc: "Developing software close to hardware with microcontrollers, sensors, and constrained resources.",
+        skills: ["C++", "Linux", "Networking", "Git"],
+        resources: [
+          { name: "cppreference.com", url: "https://en.cppreference.com/" },
+          { name: "Linux Journey", url: "https://linuxjourney.com/" }
+        ],
+        tips: [
+          "Be ready to discuss memory management, pointers, interrupts, and hardware constraints.",
+          "Explain how hardware peripherals communicate with software layers."
+        ],
+        project: {
+          title: "Sensor Data Reader & Threshold Monitor Module",
+          stack: "C++ • Linux • Git",
+          steps: [
+            "Implement reading, filtering, and threshold checks.",
+            "Structure modules cleanly and document test cases."
+          ]
+        }
+      }
+    };
 
-        window.addEventListener('DOMContentLoaded', () => {
-            calculateMatch();
+    // Shared learning resources included across every IT field
+    const COMMON_RESOURCES = [
+      { name: "roadmap.sh — Developer Roadmaps", url: "https://roadmap.sh/" },
+      { name: "DevUp", url: "https://devup-site.vercel.app" },
+      { name: "RootLab", url: "https://rootlab.az/" }
+    ];
+
+    const SKILL_TOPICS = {
+      "Python": [
+        { topic: "Variables, loops, and functions", hours: 2.0 },
+        { topic: "Lists/dicts, file handling, and exceptions", hours: 2.5 }
+      ],
+      "SQL": [
+        { topic: "SELECT, WHERE, JOIN, and aggregations", hours: 2.0 },
+        { topic: "GROUP BY, indexes, and table relations", hours: 2.5 }
+      ],
+      "Flask": [
+        { topic: "Routes, Jinja2 templates, and forms", hours: 2.0 },
+        { topic: "REST endpoints and JSON responses", hours: 3.0 }
+      ],
+      "Docker": [
+        { topic: "Writing a Dockerfile and building images", hours: 1.5 },
+        { topic: "Running containers, volumes, and ports", hours: 2.0 }
+      ],
+      "Git": [
+        { topic: "init, add, commit, status, and log", hours: 1.0 },
+        { topic: "Branches, merges, and GitHub workflows", hours: 1.5 }
+      ],
+      "HTML/CSS": [
+        { topic: "Semantic HTML and form elements", hours: 1.5 },
+        { topic: "Flexbox, Grid, and responsive design", hours: 2.5 }
+      ],
+      "JavaScript": [
+        { topic: "DOM selection, events, and array methods", hours: 2.5 },
+        { topic: "Fetch API, async/await, and modules", hours: 3.0 }
+      ],
+      "React": [
+        { topic: "Components, JSX, props, and useState", hours: 2.5 },
+        { topic: "useEffect, lists, and filtering logic", hours: 3.0 }
+      ],
+      "Pandas/NumPy": [
+        { topic: "Loading, filtering, and cleaning DataFrames", hours: 2.0 },
+        { topic: "Grouping, summary stats, and plotting", hours: 2.5 }
+      ],
+      "PowerBI/Tableau": [
+        { topic: "Data connections and basic modeling", hours: 1.5 },
+        { topic: "Interactive dashboards and KPI visuals", hours: 2.5 }
+      ],
+      "C++": [
+        { topic: "Types, functions, arrays, and pointers", hours: 3.0 },
+        { topic: "OOP basics and memory/module structure", hours: 3.5 }
+      ],
+      "Linux": [
+        { topic: "Shell navigation, files, and permissions", hours: 1.5 },
+        { topic: "Processes, grep/cat/chmod, and services", hours: 2.0 }
+      ],
+      "Networking": [
+        { topic: "IP, subnets, DNS, and HTTP/HTTPS", hours: 2.0 },
+        { topic: "OSI/TCP-IP model and port analysis", hours: 2.5 }
+      ],
+      "PyTorch/TensorFlow": [
+        { topic: "Tensors and basic model setup", hours: 3.0 },
+        { topic: "Training loop, loss, and evaluation", hours: 3.5 }
+      ],
+      "Kubernetes": [
+        { topic: "Pods, Deployments, and Services", hours: 2.5 },
+        { topic: "Cluster basics and rolling updates", hours: 3.0 }
+      ]
+    };
+
+    const ROTATING_WORDS = ["Backend", "Data Analyst", "Cybersecurity", "AI / ML", "Full Stack"];
+    let rotatingIndex = 0;
+
+    setInterval(() => {
+      const el = document.getElementById("rotating-field-text");
+      if (!el) return;
+      el.style.opacity = "0";
+      setTimeout(() => {
+        rotatingIndex = (rotatingIndex + 1) % ROTATING_WORDS.length;
+        el.textContent = ROTATING_WORDS[rotatingIndex];
+        el.style.opacity = "1";
+      }, 220);
+    }, 2400);
+
+    let currentRole = "backend";
+    let hasCalculated = false;
+    let planDays = [];
+    let isFullPlannerMode = false;
+
+    function goToSection(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const headerOffset = 76;
+      const top = el.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+
+    function openFullPlanner() {
+      if (!hasCalculated) {
+        runCalculation();
+      }
+      isFullPlannerMode = true;
+      document.body.classList.add("full-planner-active");
+      document.getElementById("full-planner-banner").classList.remove("hidden");
+      const btn = document.getElementById("toggle-full-planner-btn");
+      if (btn) btn.textContent = "Compact View";
+      goToSection("plan-section");
+    }
+
+    function exitFullPlanner() {
+      isFullPlannerMode = false;
+      document.body.classList.remove("full-planner-active");
+      document.getElementById("full-planner-banner").classList.add("hidden");
+      const btn = document.getElementById("toggle-full-planner-btn");
+      if (btn) btn.textContent = "Expand Full Planner";
+    }
+
+    function toggleFullPlanner() {
+      if (isFullPlannerMode) {
+        exitFullPlanner();
+      } else {
+        openFullPlanner();
+      }
+    }
+
+    function setActiveRoleCard(roleKey) {
+      currentRole = roleKey;
+      document.getElementById("hero-role-label").textContent = roleKey;
+      document.querySelectorAll("#roles-grid .role-option-tile").forEach((card) => {
+        card.classList.toggle("selected-card", card.dataset.role === roleKey);
+      });
+    }
+
+    function selectRole(roleKey) {
+      setActiveRoleCard(roleKey);
+      if (hasCalculated) {
+        calculateMatch(true);
+      }
+    }
+
+    function clearAllSkills() {
+      document.querySelectorAll(".skill-checkbox").forEach((cb) => {
+        cb.checked = false;
+      });
+      if (hasCalculated) {
+        calculateMatch(true);
+      }
+    }
+
+    function onSelectionChanged() {
+      if (hasCalculated) {
+        calculateMatch(true);
+      }
+    }
+
+    function getSelectedSkills() {
+      return Array.from(document.querySelectorAll(".skill-checkbox:checked")).map((cb) => cb.value);
+    }
+
+    function runCalculation() {
+      hasCalculated = true;
+      document.getElementById("empty-result-state").classList.add("hidden");
+      document.getElementById("result-panel").classList.remove("hidden");
+      calculateMatch(true);
+    }
+
+    function formatDurationFromHours(totalHours, hoursPerDay) {
+      if (!totalHours || totalHours <= 0) {
+        return "0 Days (Core stack ready)";
+      }
+
+      const safeHoursPerDay = Math.max(0.5, hoursPerDay || 1.5);
+      const exactDays = Math.ceil(totalHours / safeHoursPerDay);
+
+      if (exactDays < 7) {
+        return `${exactDays} ${exactDays === 1 ? "Day" : "Days"} (${totalHours.toFixed(1)} hrs)`;
+      }
+
+      const weeks = (exactDays / 7).toFixed(1).replace(/\.0$/, "");
+      return `${exactDays} Days (~${weeks} ${Number(weeks) === 1 ? "Week" : "Weeks"})`;
+    }
+
+    function updateEstimatedTimeDisplay(totalHours) {
+      const hoursPerDay = Math.max(0.5, parseFloat(document.getElementById("plan-hours-input").value) || 1.5);
+      document.getElementById("estimated-time").textContent = formatDurationFromHours(totalHours, hoursPerDay);
+    }
+
+    function calculateMatch(rebuildPlan = true) {
+      if (!hasCalculated) return;
+
+      const roleData = ROLES_DATA[currentRole];
+      const requiredSkills = roleData.skills;
+      const selectedSkills = getSelectedSkills();
+
+      const matched = requiredSkills.filter((skill) => selectedSkills.includes(skill));
+      const missing = requiredSkills.filter((skill) => !selectedSkills.includes(skill));
+      const score = Math.round((matched.length / requiredSkills.length) * 100);
+
+      const circle = document.getElementById("progress-circle");
+      const circumference = 251.2;
+      circle.style.strokeDashoffset = circumference - (score / 100) * circumference;
+
+      document.getElementById("match-score").textContent = `${score}%`;
+      document.getElementById("role-title").textContent = roleData.title;
+      document.getElementById("role-desc").textContent = roleData.desc;
+
+      const statusTag = document.getElementById("status-tag");
+      if (score >= 80) {
+        statusTag.textContent = "Strong Readiness";
+        statusTag.className = "inline-block mt-3 px-3 py-1 text-xs font-bold rounded-full bg-amber-200 text-slate-950 border border-amber-400";
+      } else if (score >= 40) {
+        statusTag.textContent = "Intermediate Progress";
+        statusTag.className = "inline-block mt-3 px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-900 border border-amber-300";
+      } else {
+        statusTag.textContent = "Foundation Stage";
+        statusTag.className = "inline-block mt-3 px-3 py-1 text-xs font-bold rounded-full bg-rose-50 text-rose-800 border border-rose-200";
+      }
+
+      document.getElementById("matched-list").textContent =
+        matched.length > 0 ? matched.join(", ") : "None selected yet";
+
+      document.getElementById("missing-list").textContent =
+        missing.length > 0 ? missing.join(", ") : "No missing core skills!";
+
+      const allResources = [...roleData.resources, ...COMMON_RESOURCES];
+      const resList = document.getElementById("resources-list");
+      resList.innerHTML = allResources
+        .map((r) => `<li><a href="${r.url}" target="_blank" rel="noopener noreferrer" class="hover:underline inline-flex items-center gap-1.5"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>${r.name}</a></li>`)
+        .join("");
+
+      document.getElementById("interview-tips-list").innerHTML = roleData.tips.map((t) => `<li>${t}</li>`).join("");
+      document.getElementById("project-title").textContent = roleData.project.title;
+      document.getElementById("project-stack").textContent = roleData.project.stack;
+      document.getElementById("project-steps").innerHTML = roleData.project.steps.map((s) => `<li>${s}</li>`).join("");
+
+      localStorage.setItem("skillverse_career_state", JSON.stringify({
+        role: currentRole,
+        roleTitle: roleData.title,
+        selectedSkills,
+        matched,
+        missing,
+        score,
+        updatedAt: new Date().toISOString()
+      }));
+
+      if (rebuildPlan) {
+        buildStudyPlan(roleData.title, missing);
+      } else {
+        renderStudyPlan();
+      }
+    }
+
+    function packTasksIntoDays(rawTasks, hoursPerDay, startDay = 1) {
+      const days = [];
+      let currentDay = { dayNumber: startDay, tasks: [], usedHours: 0 };
+
+      rawTasks.forEach((item) => {
+        let remaining = Number(item.hours);
+        let part = 1;
+        const needsSplit = remaining > hoursPerDay;
+
+        while (remaining > 0.001) {
+          const freeInDay = Number((hoursPerDay - currentDay.usedHours).toFixed(2));
+
+          if (freeInDay <= 0.001) {
+            days.push(currentDay);
+            currentDay = { dayNumber: currentDay.dayNumber + 1, tasks: [], usedHours: 0 };
+            continue;
+          }
+
+          const alloc = Number(Math.min(remaining, freeInDay).toFixed(2));
+          const partLabel = needsSplit ? ` (Part ${part})` : "";
+
+          currentDay.tasks.push({
+            id: `${item.skill}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            skill: item.skill,
+            title: `${item.baseTitle}${partLabel}`,
+            baseTitle: item.baseTitle,
+            hours: alloc,
+            done: Boolean(item.done)
+          });
+
+          currentDay.usedHours = Number((currentDay.usedHours + alloc).toFixed(2));
+          remaining = Number((remaining - alloc).toFixed(2));
+          part++;
+        }
+      });
+
+      if (currentDay.tasks.length > 0) {
+        days.push(currentDay);
+      }
+
+      return days;
+    }
+
+    function buildStudyPlan(roleTitle, missingSkills) {
+      const hoursPerDay = Math.max(0.5, parseFloat(document.getElementById("plan-hours-input").value) || 1.5);
+      const listEl = document.getElementById("embedded-plan-list");
+      const statsEl = document.getElementById("plan-stats");
+
+      if (!missingSkills || missingSkills.length === 0) {
+        planDays = [];
+        statsEl.textContent = "Total: 0 tasks | Completed: 0 | Total time: 0 hrs";
+        updateEstimatedTimeDisplay(0);
+        listEl.innerHTML = `<div class="p-3 rounded-lg bg-amber-950/50 border border-amber-400/40 text-amber-200 text-xs">You have checked all core skills for this role! Ready to build a portfolio project.</div>`;
+        return;
+      }
+
+      const rawTasks = [];
+      missingSkills.forEach((skill) => {
+        const topics = SKILL_TOPICS[skill] || [
+          { topic: `${skill} fundamentals and practice`, hours: 2.0 },
+          { topic: `${skill} mini exercise`, hours: 2.0 }
+        ];
+        topics.forEach((item) => {
+          rawTasks.push({
+            skill,
+            baseTitle: `[${roleTitle} • ${skill}] ${item.topic}`,
+            hours: item.hours,
+            done: false
+          });
         });
-    </script>
+      });
+
+      planDays = packTasksIntoDays(rawTasks, hoursPerDay, 1);
+      renderStudyPlan();
+    }
+
+    function rebuildPlanFromCurrentMissing() {
+      if (!hasCalculated) return;
+      const roleData = ROLES_DATA[currentRole];
+      const selectedSkills = getSelectedSkills();
+      const missing = roleData.skills.filter((skill) => !selectedSkills.includes(skill));
+      buildStudyPlan(roleData.title, missing);
+    }
+
+    function toggleTaskDone(dayIdx, taskId) {
+      const day = planDays[dayIdx];
+      if (!day) return;
+      const task = day.tasks.find((t) => t.id === taskId);
+      if (task) {
+        task.done = !task.done;
+        renderStudyPlan();
+      }
+    }
+
+    function rolloverPlanTasks() {
+      if (planDays.length === 0) return;
+
+      const hoursPerDay = Math.max(0.5, parseFloat(document.getElementById("plan-hours-input").value) || 1.5);
+      const completedTasks = [];
+      const pendingTasks = [];
+
+      planDays.forEach((d) => {
+        d.tasks.forEach((t) => {
+          if (t.done) {
+            completedTasks.push(t);
+          } else {
+            pendingTasks.push({
+              skill: t.skill,
+              baseTitle: t.baseTitle || t.title.replace(/\s*\(Part \d+\)$/, ""),
+              hours: t.hours,
+              done: false
+            });
+          }
+        });
+      });
+
+      if (pendingTasks.length === 0) return;
+
+      const newDays = [];
+      let nextDayNum = 1;
+
+      if (completedTasks.length > 0) {
+        newDays.push({
+          dayNumber: nextDayNum++,
+          tasks: completedTasks
+        });
+      }
+
+      const repackedPending = packTasksIntoDays(pendingTasks, hoursPerDay, nextDayNum);
+      planDays = [...newDays, ...repackedPending];
+      renderStudyPlan();
+    }
+
+    function renderStudyPlan() {
+      const listEl = document.getElementById("embedded-plan-list");
+      const statsEl = document.getElementById("plan-stats");
+
+      let totalTasks = 0;
+      let doneTasks = 0;
+      let totalHours = 0;
+
+      planDays.forEach((d) => {
+        d.tasks.forEach((t) => {
+          totalTasks++;
+          totalHours += t.hours;
+          if (t.done) doneTasks++;
+        });
+      });
+
+      statsEl.textContent = `Total: ${totalTasks} tasks | Completed: ${doneTasks} | Total time: ${totalHours.toFixed(1)} hrs`;
+      updateEstimatedTimeDisplay(totalHours);
+
+      if (planDays.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-purple-200/60">No planned tasks.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = planDays
+        .map((day, dIdx) => {
+          const tasksHtml = day.tasks
+            .map((t) => `
+              <label class="flex items-start justify-between gap-3 p-2.5 rounded-lg bg-[#191130]/90 border border-amber-400/20 cursor-pointer hover:border-amber-400">
+                <span class="flex items-start gap-2.5 text-xs ${t.done ? "line-through text-purple-200/45" : "text-white"}">
+                  <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTaskDone(${dIdx}, '${t.id}')" class="mt-0.5 rounded accent-amber-400">
+                  <span>${t.title}</span>
+                </span>
+                <span class="text-[11px] text-amber-300 font-semibold mono shrink-0">${t.hours} hrs</span>
+              </label>
+            `)
+            .join("");
+
+          return `
+            <div class="p-3 rounded-xl bg-[#0b0718]/80 border border-white/10 space-y-2">
+              <div class="text-xs font-bold text-amber-300 mono">Day ${day.dayNumber}</div>
+              <div class="space-y-1.5">${tasksHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function generateCV(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("cv-name").value.trim();
+      const contact = document.getElementById("cv-contact").value.trim();
+      const role = document.getElementById("cv-target-role").value.trim();
+      const summary = document.getElementById("cv-summary").value.trim();
+      const education = document.getElementById("cv-education").value.trim();
+      const skillsRaw = document.getElementById("cv-skills").value.trim();
+      const langsRaw = document.getElementById("cv-languages").value.trim();
+      const experience = document.getElementById("cv-experience").value.trim();
+
+      const initials = name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0] || "")
+        .join("")
+        .toUpperCase() || "SV";
+
+      document.getElementById("out-initials").textContent = initials;
+      document.getElementById("out-name").textContent = name;
+      document.getElementById("out-header-name").textContent = name;
+      document.getElementById("out-role").textContent = role;
+      document.getElementById("out-contact").textContent = contact;
+      document.getElementById("out-summary").textContent = summary;
+      document.getElementById("out-education").textContent = education;
+      document.getElementById("out-experience").textContent = experience;
+
+      const skillsList = skillsRaw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      document.getElementById("out-skills").innerHTML = skillsList
+        .map((s) => `<span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-[#1d1438] text-amber-300 border border-amber-400/30 mono">${s}</span>`)
+        .join("");
+
+      const langsList = langsRaw
+        .split(",")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      document.getElementById("out-languages").innerHTML = langsList
+        .map((l) => `<li>• ${l}</li>`)
+        .join("");
+
+      document.getElementById("cv-modal").classList.remove("hidden");
+    }
+
+    function closeCVModal() {
+      document.getElementById("cv-modal").classList.add("hidden");
+    }
+  </script>
 </body>
 </html>
