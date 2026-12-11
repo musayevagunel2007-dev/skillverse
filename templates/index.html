@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkillVerse — IT Career &amp; Study Studio</title>
+  <title>Gunix — IT Career &amp; Study Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -216,10 +216,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-7">
         <button type="button" onclick="exitFullPlanner(); goToSection('top')" class="flex items-center gap-2.5 cursor-pointer">
-          <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-base flex items-center justify-center shadow-sm">
-            <i class="fa-solid fa-compass"></i>
+          <span class="w-9 h-9 rounded-xl bg-[#120c24] border border-amber-400/60 text-amber-400 font-extrabold text-lg flex items-center justify-center shadow-sm relative">
+            <span>g</span>
+            <i class="fa-solid fa-arrow-trend-up text-[9px] text-amber-300 absolute top-1.5 right-1.5"></i>
           </span>
-          <span class="text-xl font-extrabold text-slate-950 tracking-tight">Skill<span class="text-amber-600">Verse</span></span>
+          <span class="text-xl font-extrabold text-slate-950 tracking-tight">Gun<span class="text-amber-600">ix</span></span>
         </button>
 
         <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
@@ -567,7 +568,7 @@
             <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
               <svg class="w-full h-full" viewBox="0 0 100 100">
                 <circle class="text-amber-100" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
-                <circle id="progress-circle" class="text-amber-500 progress-ring-circle" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" stroke-currentColor" fill="transparent" r="40" cx="50" cy="50" />
+                <circle id="progress-circle" class="text-amber-500 progress-ring-circle" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
               </svg>
               <div class="absolute flex flex-col items-center justify-center text-center">
                 <span id="match-score" class="text-2xl font-extrabold text-slate-950 mono">0%</span>
@@ -762,8 +763,8 @@
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-amber-200">
       <div class="bg-[#120c24] text-white px-6 py-4 flex items-center justify-between border-b border-amber-400/20">
         <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center text-sm font-extrabold">
-            <i class="fa-solid fa-compass"></i>
+          <span class="w-8 h-8 rounded-lg bg-[#1d1438] border border-amber-400/60 text-amber-400 flex items-center justify-center text-base font-extrabold">
+            g
           </span>
           <div>
             <h3 id="auth-modal-title" class="text-base font-extrabold">Create Account</h3>
@@ -828,7 +829,7 @@
           <div class="space-y-6">
             <div>
               <div id="out-initials" class="w-16 h-16 bg-amber-400 text-slate-950 rounded-xl flex items-center justify-center text-2xl font-extrabold mono mb-3">
-                SV
+                GX
               </div>
               <h3 id="out-name" class="text-xl font-extrabold leading-tight"></h3>
               <p id="out-role" class="text-xs text-amber-300 font-semibold mt-1"></p>
@@ -1166,8 +1167,8 @@
     };
 
     // --- Account Auth Helpers (localStorage) ---
-    const USERS_KEY = "skillverse_users_v1";
-    const SESSION_KEY = "skillverse_active_user_v1";
+    const USERS_KEY = "gunix_users_v1";
+    const SESSION_KEY = "gunix_active_user_v1";
 
     function getUsers() {
       try {
@@ -1480,7 +1481,7 @@
       document.getElementById("project-stack").textContent = roleData.project.stack;
       document.getElementById("project-steps").innerHTML = roleData.project.steps.map((s) => `<li>${s}</li>`).join("");
 
-      localStorage.setItem("skillverse_career_state", JSON.stringify({
+      localStorage.setItem("gunix_career_state", JSON.stringify({
         role: currentRole,
         roleTitle: roleData.title,
         selectedSkills,
@@ -1695,7 +1696,7 @@
         .slice(0, 2)
         .map((part) => part[0] || "")
         .join("")
-        .toUpperCase() || "SV";
+        .toUpperCase() || "GX";
 
       document.getElementById("out-initials").textContent = initials;
       document.getElementById("out-name").textContent = name;
